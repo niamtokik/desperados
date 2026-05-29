@@ -1,18 +1,25 @@
 defmodule Desperados.Plugs.Websocket do
+  @moduledoc """
+  A Plug analyzing a request to see if the client
+  is asking for a WebSocket. If it's the case, a
+  `:websocket` key is assigned to the connection.
+
+  Note: it's only for testing purpose, more checks
+  will be required in production environment.
+  """
   @behaviour Plug
-  require Logger
   import Plug.Conn
 
   def init(_args), do: {:ok, %{}}
 
   def call(conn, state), do: header_upgrade(conn, state)
 
-  defp header_upgrade(conn, opts) do
+  defp header_upgrade(conn, state) do
     case get_req_header(conn, "upgrade") do
       [v = "websocket"] ->
         conn
         |> assign(:ws_info, [v])
-        |> header_version(opts)
+        |> header_version(state)
       _ ->
         conn
     end
@@ -40,11 +47,11 @@ defmodule Desperados.Plugs.Websocket do
         conn
     end
   end
-  defp header_key(conn, _opts), do: conn
+  defp header_key(conn, _state), do: conn
 
-  defp final(conn = %Plug.Conn{assigns: %{ws_info: [_,_,_]}}, opts) do
+  defp final(conn = %Plug.Conn{assigns: %{ws_info: [_,_,_]}}, _state) do
     conn
     |> assign(:websocket, true)
   end
-  defp final(conn, opts), do: conn
+  defp final(conn, _state), do: conn
 end

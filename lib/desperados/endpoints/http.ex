@@ -1,11 +1,13 @@
 defmodule Desperados.Endpoints.HTTP do
+  @moduledoc """
+  An HTTP endpoint returning 404 code by default.
+  """
   @behaviour Plug
   import Plug.Conn
-  require Logger
 
-  def init(_args), do: {:ok, %{}}
+  def init(_opts), do: {:ok, %{}}
 
-  def call(conn, state) do
+  def call(conn, _state) do
     conn
     |> send_resp(404, "not found")
   end
